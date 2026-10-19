@@ -155,6 +155,16 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 
+uint8_t LD2_Delay(uint32_t Delay)
+{
+		  if(HAL_GetTick() - LastTick > Delay)
+		  {
+			  LastTick = HAL_GetTick();
+			  return 1;
+		  }
+	return 0;
+}
+
 /* USER CODE END 4 */
 
 /**

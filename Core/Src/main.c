@@ -15,6 +15,19 @@
   *
   ******************************************************************************
   */
+
+//Podstawa:
+
+	//max 7221 - displaying data
+	//bmp 280 - temperature and pressure reading
+	//buttons - changing time and parameters
+
+	  //extra:
+	  //external thermometer via 1-wire
+
+
+
+
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -24,7 +37,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "misc.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,13 +58,13 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint32_t LastTick = 0;
+Led_t LED2;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-uint8_t LD2_Delay(uint32_t Delay);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -91,17 +104,14 @@ int main(void)
   MX_USART2_UART_Init();
   MX_SPI2_Init();
   /* USER CODE BEGIN 2 */
-
+  LedBlinkInit(&LED2, LD2_GPIO_Port, LD2_Pin, 1000);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  if(LD2_Delay(200))
-	  {
-		  HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
-	  }
+	  LEDBlink(&LED2);
 
 
 
@@ -161,15 +171,11 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 
-uint8_t LD2_Delay(uint32_t Delay)
-{
-		  if(HAL_GetTick() - LastTick > Delay)
-		  {
-			  LastTick = HAL_GetTick();
-			  return 1;
-		  }
-	return 0;
-}
+
+
+
+
+
 
 /* USER CODE END 4 */
 

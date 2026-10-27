@@ -16,7 +16,7 @@
   ******************************************************************************
   */
 
-//Podstawa:
+//To do:
 
 	//max 7221 - displaying data
 	//bmp 280 - temperature and pressure reading
@@ -38,6 +38,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "misc.h"
+#include "max7221.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/

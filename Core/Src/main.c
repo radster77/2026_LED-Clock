@@ -60,6 +60,7 @@
 
 /* USER CODE BEGIN PV */
 Led_t LED2;
+Max7221_t Display1;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -106,6 +107,34 @@ int main(void)
   MX_SPI2_Init();
   /* USER CODE BEGIN 2 */
   LedBlinkInit(&LED2, LD2_GPIO_Port, LD2_Pin, 1000);
+
+  Max7221_Init(&Display1, &hspi2, CS_GPIO_Port, CS_Pin);
+
+
+//	MAX7221_Shutdown(&Display1, 0x01);
+//	MAX7221_DisplayTest(&Display1, 0x00);
+//	MAX7221_DecodeMode(&Display1, 0xFF);
+//	MAX7221_ScanLimit(&Display1, 0x06);
+//	MAX7221_Intensity(&Display1, 0x02);
+
+
+
+//	Max7221_WriteRegister(&Display1, 0x0F, 0x01); //Display_test_on
+//	Max7221_WriteRegister(&Display1, 0x0F, 0x00); //Display_test_off
+//	Max7221_WriteRegister(&Display1, 0x09, 0xFF); //Kodowanie
+//	Max7221_WriteRegister(&Display1, 0x0B, 0x07); //Skanowanie
+//	Max7221_WriteRegister(&Display1, 0x0C, 0x01); //Tryb
+//	Max7221_WriteRegister(&Display1, 0x0A, 0x00); //Jasnosc
+
+//	Max7221_WriteRegister(&Display1, 0x01, 0x08);
+//	Max7221_WriteRegister(&Display1, 0x02, 0x07);
+//	Max7221_WriteRegister(&Display1, 0x03, 0x06);
+//	Max7221_WriteRegister(&Display1, 0x04, 0x05);
+//	Max7221_WriteRegister(&Display1, 0x05, 0x04);
+//	Max7221_WriteRegister(&Display1, 0x06, 0x03);
+//	Max7221_WriteRegister(&Display1, 0x07, 0x02);
+//	Max7221_WriteRegister(&Display1, 0x08, 0x01);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -114,7 +143,20 @@ int main(void)
   {
 	  LEDBlink(&LED2);
 
+	  for(uint8_t i = 0; i<10; i++)
+	  {
+	  	for(uint8_t j = 0; j < 9; j++)
+	  	{
+	  		MAX7221_SetDigit(&Display1, j, i);
+	  		HAL_Delay(100);
+//	  		if((i == 9) || (j == 8))
+//	  		{
+//	  			i = 0;
+//	  			j = 0;
+//	  		}
+	  	}
 
+	  }
 
 
     /* USER CODE END WHILE */

@@ -68,7 +68,7 @@ void Max7221_Init(Max7221_t *Device, SPI_HandleTypeDef *hspi, GPIO_TypeDef *CsPo
 	MAX7221_Shutdown(Device, 0x01);
 	MAX7221_DisplayTest(Device, 0x00);
 	MAX7221_DecodeMode(Device, 0xFF);
-	MAX7221_ScanLimit(Device, 0x07);
+	MAX7221_ScanLimit(Device, 0x05);
 	MAX7221_Intensity(Device, 0x00);
 }
 

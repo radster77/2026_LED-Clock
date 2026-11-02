@@ -31,6 +31,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "rtc.h"
 #include "spi.h"
 #include "usart.h"
 #include "gpio.h"
@@ -61,6 +62,9 @@
 /* USER CODE BEGIN PV */
 Led_t LED2;
 Max7221_t Display1;
+
+RTC_TimeTypeDef Time;
+RTC_DateTypeDef Date;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -105,35 +109,12 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   MX_SPI2_Init();
+  MX_RTC_Init();
   /* USER CODE BEGIN 2 */
   LedBlinkInit(&LED2, LD2_GPIO_Port, LD2_Pin, 1000);
 
   Max7221_Init(&Display1, &hspi2, CS_GPIO_Port, CS_Pin);
 
-
-//	MAX7221_Shutdown(&Display1, 0x01);
-//	MAX7221_DisplayTest(&Display1, 0x00);
-//	MAX7221_DecodeMode(&Display1, 0xFF);
-//	MAX7221_ScanLimit(&Display1, 0x06);
-//	MAX7221_Intensity(&Display1, 0x02);
-
-
-
-//	Max7221_WriteRegister(&Display1, 0x0F, 0x01); //Display_test_on
-//	Max7221_WriteRegister(&Display1, 0x0F, 0x00); //Display_test_off
-//	Max7221_WriteRegister(&Display1, 0x09, 0xFF); //Kodowanie
-//	Max7221_WriteRegister(&Display1, 0x0B, 0x07); //Skanowanie
-//	Max7221_WriteRegister(&Display1, 0x0C, 0x01); //Tryb
-//	Max7221_WriteRegister(&Display1, 0x0A, 0x00); //Jasnosc
-
-//	Max7221_WriteRegister(&Display1, 0x01, 0x08);
-//	Max7221_WriteRegister(&Display1, 0x02, 0x07);
-//	Max7221_WriteRegister(&Display1, 0x03, 0x06);
-//	Max7221_WriteRegister(&Display1, 0x04, 0x05);
-//	Max7221_WriteRegister(&Display1, 0x05, 0x04);
-//	Max7221_WriteRegister(&Display1, 0x06, 0x03);
-//	Max7221_WriteRegister(&Display1, 0x07, 0x02);
-//	Max7221_WriteRegister(&Display1, 0x08, 0x01);
 
   /* USER CODE END 2 */
 
@@ -143,21 +124,20 @@ int main(void)
   {
 	  LEDBlink(&LED2);
 
-	  for(uint8_t i = 0; i<10; i++)
-	  {
-	  	for(uint8_t j = 0; j < 9; j++)
-	  	{
-	  		MAX7221_SetDigit(&Display1, j, i);
-	  		HAL_Delay(100);
-//	  		if((i == 9) || (j == 8))
-//	  		{
-//	  			i = 0;
-//	  			j = 0;
-//	  		}
-	  	}
+	  HAL_RTC_GetTime(&hrtc, &Time, RTC_FORMAT_BIN);
+	  HAL_RTC_GetDate(&hrtc, &Date, RTC_FORMAT_BIN);
 
-	  }
 
+	  MAX7221_SetDigit(&Display1, 1, (Time.Seconds % 10));
+	  MAX7221_SetDigit(&Display1, 2, (Time.Seconds / 10));
+
+	  MAX7221_SetDigit(&Display1, 3, (Time.Minutes % 10));
+	 MAX7221_SetDigit(&Display1, 4, (Time.Minutes / 10));
+
+	 MAX7221_SetDigit(&Display1, 5, (Time.Hours % 10));
+	 MAX7221_SetDigit(&Display1, 6, (Time.Hours / 10));
+
+	  HAL_Delay(1000);
 
     /* USER CODE END WHILE */
 
@@ -183,7 +163,8 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSE;
+  RCC_OscInitStruct.LSEState = RCC_LSE_ON;
   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;

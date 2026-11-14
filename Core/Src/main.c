@@ -31,6 +31,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "i2c.h"
 #include "rtc.h"
 #include "spi.h"
 #include "usart.h"
@@ -40,6 +41,7 @@
 /* USER CODE BEGIN Includes */
 #include "misc.h"
 #include "max7221.h"
+#include "bmp280.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -49,7 +51,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+# define BMP280_ADDRESS 0x76
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -63,8 +65,13 @@
 Led_t LED2;
 Max7221_t Display1;
 
+BMP280_t Bmp280;
+
 RTC_TimeTypeDef Time;
 RTC_DateTypeDef Date;
+
+float Temperature;
+float Pressure;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -110,10 +117,11 @@ int main(void)
   MX_USART2_UART_Init();
   MX_SPI2_Init();
   MX_RTC_Init();
+  MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
   LedBlinkInit(&LED2, LD2_GPIO_Port, LD2_Pin, 1000);
-
   Max7221_Init(&Display1, &hspi2, CS_GPIO_Port, CS_Pin);
+  BMP280_Init(&Bmp280, &hi2c1, BMP280_ADDRESS);
 
 
   /* USER CODE END 2 */
@@ -127,6 +135,7 @@ int main(void)
 	  HAL_RTC_GetTime(&hrtc, &Time, RTC_FORMAT_BIN);
 	  HAL_RTC_GetDate(&hrtc, &Date, RTC_FORMAT_BIN);
 
+	  BMP280_ReadPressureAndTemperature(&Bmp280, &Pressure, &Temperature);
 
 	  MAX7221_SetDigit(&Display1, 1, (Time.Seconds % 10));
 	  MAX7221_SetDigit(&Display1, 2, (Time.Seconds / 10));

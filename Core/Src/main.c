@@ -72,6 +72,16 @@ RTC_DateTypeDef Date;
 
 float Temperature;
 float Pressure;
+
+uint8_t TempInt;
+
+uint32_t LastTickTime;
+uint32_t LastTickTemperature;
+uint32_t CurrentSeconds;
+
+RTC_TimeTypeDef Time = {0};
+RTC_DateTypeDef Date = {0};
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -123,6 +133,15 @@ int main(void)
   Max7221_Init(&Display1, &hspi2, CS_GPIO_Port, CS_Pin);
   BMP280_Init(&Bmp280, &hi2c1, BMP280_ADDRESS);
 
+  HAL_RTC_GetTime(&hrtc, &Time, RTC_FORMAT_BIN);
+  HAL_RTC_GetDate(&hrtc, &Date, RTC_FORMAT_BIN);
+
+
+  Time.Hours = 19;
+  Time.Minutes = 24;
+  Time.Seconds = 0;
+
+  HAL_RTC_SetTime(&hrtc, &Time, RTC_FORMAT_BIN);
 
   /* USER CODE END 2 */
 
@@ -130,23 +149,47 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  LEDBlink(&LED2);
+	//blink LED
+	LEDBlink(&LED2);
 
-	  HAL_RTC_GetTime(&hrtc, &Time, RTC_FORMAT_BIN);
-	  HAL_RTC_GetDate(&hrtc, &Date, RTC_FORMAT_BIN);
+	//display time
+	HAL_RTC_GetTime(&hrtc, &Time, RTC_FORMAT_BIN);
+	HAL_RTC_GetDate(&hrtc, &Date, RTC_FORMAT_BIN);
 
-	  BMP280_ReadPressureAndTemperature(&Bmp280, &Pressure, &Temperature);
+		if((CurrentSeconds != Time.Seconds) && (HAL_GetTick() - LastTickTime > 5000))
+		{
+			MAX7221_SetDigit(&Display1, 1, (Time.Seconds % 10));
+			MAX7221_SetDigit(&Display1, 2, (Time.Seconds / 10));
 
-	  MAX7221_SetDigit(&Display1, 1, (Time.Seconds % 10));
-	  MAX7221_SetDigit(&Display1, 2, (Time.Seconds / 10));
+			MAX7221_SetDigit(&Display1, 3, ((Time.Minutes % 10)|(0x80)));
+			MAX7221_SetDigit(&Display1, 4, (Time.Minutes / 10));
 
-	  MAX7221_SetDigit(&Display1, 3, (Time.Minutes % 10));
-	 MAX7221_SetDigit(&Display1, 4, (Time.Minutes / 10));
+			MAX7221_SetDigit(&Display1, 5, ((Time.Hours % 10)|(0x80)));
+			MAX7221_SetDigit(&Display1, 6, (Time.Hours / 10));
 
-	 MAX7221_SetDigit(&Display1, 5, (Time.Hours % 10));
-	 MAX7221_SetDigit(&Display1, 6, (Time.Hours / 10));
+			CurrentSeconds = Time.Seconds;
+		}
 
-	  HAL_Delay(1000);
+	//display temperature
+	if(HAL_GetTick() - LastTickTemperature > 15000)
+	{
+		BMP280_ReadPressureAndTemperature(&Bmp280, &Pressure, &Temperature);
+		Temperature = Temperature * 100;
+		TempInt = (uint8_t)(Temperature);
+
+
+
+		MAX7221_SetDigit(&Display1, 1, 10);
+		MAX7221_SetDigit(&Display1, 2, 10);
+		MAX7221_SetDigit(&Display1, 3, (TempInt % 10));
+		MAX7221_SetDigit(&Display1, 4, (TempInt / 10));
+		MAX7221_SetDigit(&Display1, 5, 10);
+		MAX7221_SetDigit(&Display1, 6, 10);
+
+		LastTickTemperature = HAL_GetTick();
+		LastTickTime = HAL_GetTick();
+	}
+
 
     /* USER CODE END WHILE */
 
